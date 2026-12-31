@@ -1,3 +1,4 @@
+
 from typing import Any
 
 from psycopg.types.json import Jsonb
@@ -57,7 +58,7 @@ def insert_event(event: dict[str, Any]) -> None:
 
 
 def get_all_events() -> list[dict[str, Any]]:
-    """Retrieve all Agentic telemetry events from PostgreSQL."""
+    """Retrieve only Agentic telemetry events from PostgreSQL."""
 
     query = """
         SELECT
@@ -76,6 +77,7 @@ def get_all_events() -> list[dict[str, Any]]:
             error,
             metadata
         FROM events
+        WHERE system_type = 'AGENT'
         ORDER BY timestamp ASC
     """
 
