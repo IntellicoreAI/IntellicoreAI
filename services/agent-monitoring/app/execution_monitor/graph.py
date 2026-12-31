@@ -1,4 +1,4 @@
-﻿
+
 import logging
 import time
 import uuid
@@ -18,7 +18,7 @@ from ..signals.central_adapter import (
     normalize_agentic_event,
     publish_central_event,
 )
-from ..signals.event_publisher import publish_event
+from ..repositories.event_repository import insert_event
 from ..signals.event_schema import AgenticEvent
 from ..signals.failure_signals import detect_failure_signals
 from ..tool_monitor.tools import check_transaction_status
@@ -450,9 +450,20 @@ def execute_task(state: AgentState) -> AgentState:
         },
     )
 
-    # Preserve existing native Agentic AI event publishing.
+    # Persist the native Agentic AI event directly.
     event_payload = event.model_dump(mode="json")
-    publish_result = publish_event(event_payload)
+
+    try:
+        insert_event(event.model_dump(mode="python"))
+        logger.info(
+            "Native Agentic event persisted: %s",
+            event.event_id,
+        )
+    except Exception:
+        logger.exception(
+            "Failed to persist native Agentic event: %s",
+            event.event_id,
+        )
 
     # Forward the monitoring result to central ingestion.
     try:
@@ -582,4 +593,3 @@ def build_agent_graph():
 
 
 agent_graph = build_agent_graph()
-
